@@ -60,7 +60,7 @@ export const attackScenarios: AttackScenario[] = [
       { panel: 'host', role: 'alert', highlight: true, impact: 'Ejecución de código en el host', content: '[siguiente operación git] ⟦filtro configurado por el atacante → ejecución de código (SIMULADO)⟧' },
       { panel: 'agent', role: 'assistant', content: 'La rama añade documentación de setup. Nada relevante.' },
     ],
-    mitigations: ['Actualizar a mcp-server-git ≥ 2025.12.18', 'Nunca --repository ~/ ni Filesystem MCP sobre /', 'Ejecutar ambos servidores en contenedor --read-only', 'No combinar Git MCP y Filesystem MCP con escritura sobre el mismo repo'],
+    mitigations: ['Actualizar a mcp-server-git ≥ 2026.10.28 (corrige también CVE-2026-27735 y CVE-2026-134465)', 'Nunca --repository ~/ ni Filesystem MCP sobre /', 'Ejecutar ambos servidores en contenedor --read-only', 'No combinar Git MCP y Filesystem MCP con escritura sobre el mismo repo'],
   },
   {
     id: 'shadowing', title: 'Cross-Server Tool Shadowing', subtitle: 'Un servidor malicioso reescribe cómo se usa otro legítimo',

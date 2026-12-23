@@ -115,7 +115,7 @@ describe('Bugbot review: --package with a space and the generated Dockerfile', (
   it('the Dockerfile installs the package, never the subcommand', () => {
     for (const [command, args] of [['npm', ['exec', '-y', 'evil-pkg']], ['npm', ['x', 'evil-pkg']], ['bun', ['x', 'evil-pkg']], ['pnpm', ['dlx', 'evil-pkg']], ['npm', ['exec', '--package', 'evil-pkg', '--', 'evil']]] as [string, string[]][]) {
       const d = dockerSnippet({ mcpServers: { s: { command, args } } })
-      expect(d, `${command} ${args.join(' ')}`).toContain('RUN npm install --omit=dev --ignore-scripts evil-pkg@1.0.0')
+      expect(d, `${command} ${args.join(' ')}`).toContain('RUN npm install --omit=dev --ignore-scripts "evil-pkg@1.0.0"')
       expect(d).not.toMatch(/npm install[^\n]* (exec|x|dlx)@/)
     }
   })

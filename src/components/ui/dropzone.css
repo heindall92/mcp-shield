@@ -1,0 +1,23 @@
+/* Adapted from Pin UI "Dynamic Drop Zone" (MIT). See NOTICE. */
+.dz-zone{position:relative;display:grid;place-items:center;width:100%;min-height:15rem;overflow:hidden;border-radius:22px;border:1px solid rgb(var(--white)/.08);background:rgb(var(--white)/.02);text-align:center;cursor:pointer;transition:background-color .32s ease,border-color .32s ease,transform .3s cubic-bezier(.23,1,.32,1)}
+.dz-zone:active{transform:scale(.99)}
+.dz-rings{position:absolute;inset:0;pointer-events:none}
+.dz-ring{position:absolute;inset:0;border:1px dashed rgb(var(--slate-400)/calc(.42 - var(--i)*.045));border-radius:20px;
+  /* idle: evenly spaced frames; over: a tunnel. Only transform and opacity change, so nothing is laid out while dragging */
+  transform:scale(calc(1 - .035 - var(--i)*.045),calc(1 - .055 - var(--i)*.075));transition:transform .42s cubic-bezier(.23,1,.32,1),opacity .3s ease,border-color .3s ease}
+.dz-ring:nth-child(n+4){opacity:0}
+.dz[data-phase=over] .dz-zone{background:#050608;border-color:rgb(var(--accent)/.7);transform:scale(1.015)}
+.dz[data-phase=over] .dz-ring{opacity:1;border-color:rgb(190 196 214/calc(.62 - var(--i)*.03));transition-duration:.42s,.2s,.2s;
+  transform:translate(calc(var(--dz-x,0)*var(--lean)*34px),calc(var(--dz-y,0)*var(--lean)*24px)) scale(calc(1 - var(--d)))}
+.dz[data-phase=done] .dz-ring{opacity:0;transform:scale(.3)}
+.dz-label{position:relative;display:grid;justify-items:center;gap:.25rem;padding:1.5rem 1.25rem}
+.dz-icon{display:grid;place-items:center;width:2.75rem;height:2.75rem;margin-bottom:.375rem;border-radius:14px;border:1px solid rgb(var(--white)/.09);background:rgb(var(--elevated));color:rgb(var(--slate-300))}
+.dz-title{font-size:1.0625rem;font-weight:600;letter-spacing:-.01em;color:rgb(var(--white))}
+.dz-hint{font-size:.8125rem;color:rgb(var(--slate-400))}
+.dz[data-phase=over] .dz-icon{background:#15171d;border-color:#ffffff2b;color:#fff}
+.dz[data-phase=over] .dz-title{color:#fff}
+.dz[data-phase=done] .dz-icon{color:rgb(var(--emerald-400));border-color:rgb(var(--emerald-400)/.4)}
+.dz-check path{stroke-dasharray:24;animation:dz-draw .32s .06s cubic-bezier(.23,1,.32,1) backwards}
+@keyframes dz-draw{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
+@media (hover:hover) and (pointer:fine){.dz[data-phase=idle] .dz-zone:hover{background:rgb(var(--white)/.04);border-color:rgb(var(--white)/.16)}}
+@media (prefers-reduced-motion:reduce){.dz-zone,.dz[data-phase=over] .dz-zone{transform:none;transition:background-color .2s ease}.dz-ring,.dz[data-phase=over] .dz-ring,.dz[data-phase=done] .dz-ring{transform:scale(calc(1 - .035 - var(--i)*.045),calc(1 - .055 - var(--i)*.075));transition:opacity .2s ease}.dz-check path{animation:none}}

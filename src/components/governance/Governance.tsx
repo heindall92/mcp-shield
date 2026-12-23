@@ -18,15 +18,15 @@ export function Governance() {
         <p className="mt-1.5 max-w-3xl text-[0.875rem] leading-relaxed text-slate-400">{t.govIntro}</p>
       </div>
       <div tabIndex={0} role="region" aria-label="Matriz de gobernanza / governance matrix" className="focus-ring scroll-thin overflow-x-auto rounded-[18px] border border-white/[0.07] bg-surface">
-        <table className="w-full min-w-[54rem] text-left text-[0.8125rem]">
+        <table className="w-full min-w-[60rem] text-left text-[0.8125rem]">
           <thead className="border-b border-white/[0.06] text-[0.6875rem] uppercase tracking-[0.08em] text-slate-400">
             <tr><th scope="col" className="p-3.5 font-medium">{t.catRules}</th>{fw.map(f => <th scope="col" key={f.id} className="p-3.5 font-semibold text-slate-300">{f.name}<div className="mt-0.5 font-normal normal-case tracking-normal text-slate-400">{f.date}</div></th>)}</tr>
           </thead>
           <tbody className="divide-y divide-white/[0.05]">
             {(Object.keys(cm) as RuleCategory[]).map(c => (
               <tr key={c} className="align-top transition-colors hover:bg-white/[0.02]">
-                <th scope="row" className="p-3.5 text-left font-normal"><div className="font-semibold text-white">{LABEL[c]}</div><div className="mt-1 font-mono text-[0.6875rem] text-slate-400">{ALL_RULES.filter(r => r.category === c).map(r => r.id).join(' · ')}</div></th>
-                <td className="p-3.5 text-slate-300">{cm[c].nsa}</td><td className="p-3.5 text-slate-300">{cm[c].owasp}</td>
+                <th scope="row" className="p-3.5 text-left font-normal"><div className="font-semibold text-white">{LABEL[c]}</div><div className="mt-1 font-mono text-[0.6875rem] text-slate-400">{ALL_RULES.filter(r => r.category === c).flatMap(r => [r.id, ...(r.emits ?? []).map(e => e.id)]).map(id => <span key={id} className="mr-2 inline-block whitespace-nowrap">{id}</span>)}</div></th>
+                <td className="p-3.5 text-slate-300">{cm[c].nsa}</td><td className="p-3.5 text-slate-300">{cm[c].owasp}</td><td className="p-3.5 text-slate-300">{cm[c].mcp}</td>
                 <td className="p-3.5 text-slate-300">{cm[c].iso}</td><td className="p-3.5 text-slate-300">{cm[c].csa}</td>
               </tr>))}
           </tbody>

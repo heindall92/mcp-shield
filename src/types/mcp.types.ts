@@ -16,6 +16,12 @@ export interface McpServerConfig {
   headers?: Record<string, string>
   /** Non-standard but common: tool metadata snapshot (tools/list) for poisoning analysis */
   tools?: McpToolDefinition[]
+  /** Tools the client runs without asking, whatever the client calls the field; `*` means all of them. */
+  autoApprove?: string[]
+  /** Name of the approval field in the original file (autoApprove, alwaysAllow, trust…), for locations. */
+  approvalField?: string
+  /** The client does not start it (`disabled: true` or `enabled: false`). It is still audited. */
+  disabled?: boolean
 }
 
 export interface McpConfig { mcpServers: Record<string, McpServerConfig> }

@@ -8,11 +8,11 @@ const ids = (c: McpConfig) => scanConfig(c).findings.map(f => f.ruleId)
 const one = (s: McpConfig['mcpServers'][string]) => ids({ mcpServers: { s } })
 
 describe('catálogo', () => {
-  it('las 12 reglas se disparan sobre los ejemplos vulnerables', () => {
+  it('las 17 reglas se disparan sobre los ejemplos vulnerables', () => {
     const seen = new Set([...sampleConfigs, ...attackScenarios.map(x => ({ config: x.vulnerableConfig }))].flatMap(x => ids(x.config)))
     ;[{ d: { command: 'docker', args: ['run', '--privileged', 'i'] } }, { k: { command: 'x', args: ['ghp_FAKE_0000000000000000000000000000demo'] } }].forEach(m => ids({ mcpServers: m }).forEach(i => seen.add(i)))
-    expect([...seen].sort()).toEqual(['MCPS-FS-001','MCPS-FS-002','MCPS-FS-003','MCPS-SC-001','MCPS-SC-002','MCPS-SC-003','MCPS-SC-004','MCPS-SEC-001','MCPS-SEC-002','MCPS-TP-001','MCPS-TP-002','MCPS-TP-003'])
-    expect(ALL_RULES.length).toBe(10)
+    expect([...seen].sort()).toEqual(['MCPS-FS-001','MCPS-FS-002','MCPS-FS-003','MCPS-SC-001','MCPS-SC-002','MCPS-SC-003','MCPS-SC-004','MCPS-SC-005','MCPS-SC-006','MCPS-SC-007','MCPS-SC-008','MCPS-SEC-001','MCPS-SEC-002','MCPS-TP-001','MCPS-TP-002','MCPS-TP-003','MCPS-TP-004'])
+    expect(ALL_RULES.length).toBe(14)
   })
 })
 
@@ -34,7 +34,7 @@ describe('filesystem', () => {
   it('no marca ./workspace', () => expect(one({ command: 'npx', args: ['@modelcontextprotocol/server-filesystem@1.0.0', './workspace'] })).not.toContain('MCPS-FS-001'))
   it('docker -v /:/host', () => expect(one({ command: 'docker', args: ['run', '-v', '/:/host', 'img'] })).toContain('MCPS-FS-001'))
   it('mcp-server-git sin parche → FS-002 (CVE-2025-68144)', () => expect(one({ command: 'uvx', args: ['mcp-server-git'] })).toContain('MCPS-FS-002'))
-  it('mcp-server-git==2025.12.18 es seguro', () => expect(one({ command: 'uvx', args: ['mcp-server-git==2025.12.18'] })).not.toContain('MCPS-FS-002'))
+  it('mcp-server-git==2026.10.28 es seguro', () => expect(one({ command: 'uvx', args: ['mcp-server-git==2026.10.28'] })).not.toContain('MCPS-FS-002'))
   it('docker --privileged → FS-003 critical', () => {
     const r = scanConfig({ mcpServers: { d: { command: 'docker', args: ['run', '--privileged', 'img'] } } })
     expect(r.findings.find(f => f.ruleId === 'MCPS-FS-003')?.severity).toBe('critical')

@@ -23,7 +23,7 @@ describe('ES/EN', () => {
     const k = (l: 'es' | 'en') => scanConfig(sampleConfigs[0].config, l).findings.map(f => `${f.ruleId}:${f.severity}`)
     expect(k('en')).toEqual(k('es'))
   })
-  it('parse error localised', () => expect(scanText('{"a":1}', 'en').parseError).toMatch(/Missing root key/))
+  it('parse error localised', () => expect(scanText('{"a":1}', 'en').parseError).toMatch(/No MCP server block found/))
   it('every scenario has an EN overlay with matching step count', () => attackScenarios.forEach(s => expect(scenariosEn[s.id].steps).toHaveLength(s.steps.length)))
   it('EN scenarios keep the same simulated payload markers', () => getScenarios('en').forEach((s, i) => s.steps.forEach((st, j) => {
     expect(st.content.includes('⟦')).toBe(attackScenarios[i].steps[j].content.includes('⟦'))

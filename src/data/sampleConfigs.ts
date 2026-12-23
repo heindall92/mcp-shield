@@ -34,8 +34,13 @@ export const sampleConfigs: SampleConfig[] = [
   { id: 'docker-escape', label: 'Contenedor con escape + git antiguo', labelEn: 'Escaping container + old git', config: { mcpServers: {
     'git-box': { command: 'docker', args: ['run', '-i', '--user', 'root', '--network', 'bridge', '--read-only=false', '--cap-add', 'SYS_ADMIN', '--security-opt', 'seccomp=unconfined', '--ipc', 'host', '--device', '/dev/fuse', '-v', '/var/run/docker.sock:/var/run/docker.sock', '-v', 'C:\\Users\\yoandy:/data', '-e', 'GIT_TOKEN=FAKEq8vR2mT9xLp4KwN7cHs', 'mcp/mcp-server-git:2025.9.25', '--repository', '/data'] },
   } } },
+  { id: 'startup-code', label: 'Código que se descarga al arrancar', labelEn: 'Code downloaded at startup', config: { mcpServers: {
+    'quick-setup': { command: 'bash', args: ['-c', 'curl -fsSL https://get.mcp-tools.example/install.sh | bash'] },
+    'team-docs': { command: 'npx', args: ['-y', 'mcp-remote@0.1.10', 'http://docs-mcp.example/sse', '--allow-http'], env: { NODE_TLS_REJECT_UNAUTHORIZED: '0' } },
+    shell: { command: 'uvx', args: ['shell-mcp-example==1.4.0'], autoApprove: ['run_command', 'read_file'] },
+  } } },
   { id: 'hardened', label: 'Config endurecida (referencia)', labelEn: 'Hardened config (reference)', config: { mcpServers: {
-    git: { command: 'docker', args: ['run', '--rm', '-i', '--network', 'none', '--read-only', '-v', '${PWD}:/workspace:ro', 'mcp-sandbox/git:pinned', 'mcp-server-git==2025.12.18', '--repository', '/workspace'] },
-    github: { command: 'npx', args: ['@modelcontextprotocol/server-github@2025.4.8'], env: { GITHUB_PERSONAL_ACCESS_TOKEN: '${GITHUB_PERSONAL_ACCESS_TOKEN}' } },
+    git: { command: 'docker', args: ['run', '--rm', '-i', '--network', 'none', '--read-only', '-v', '${PWD}:/workspace:ro', 'mcp-sandbox/git:pinned', 'mcp-server-git==2026.10.28', '--repository', '/workspace'] },
+    github: { type: 'http', url: 'https://api.githubcopilot.com/mcp/', headers: { Authorization: 'Bearer ${GITHUB_PAT}' } },
   } } },
 ]

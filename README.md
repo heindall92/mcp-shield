@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <b>Auditor de seguridad para configuraciones del Model Context Protocol (Claude Desktop, Cursor, VS Code): detecta los servidores MCP que te ponen en riesgo, genera la configuración endurecida y vigila que las herramientas aprobadas no cambien a escondidas.</b>
+  <b>Auditor de seguridad para configuraciones del Model Context Protocol (Claude Desktop, Claude Code, Cursor, VS Code, Codex, Gemini CLI, Zed, OpenCode): detecta los servidores MCP que te ponen en riesgo, genera la configuración endurecida y vigila que las herramientas aprobadas no cambien a escondidas.</b>
 </p>
 
 <p align="center">
@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <img alt="Versión 1.7.0" src="https://img.shields.io/badge/versi%C3%B3n-1.7.0-555?style=flat"/>
+  <img alt="Versión 1.8.0" src="https://img.shields.io/badge/versi%C3%B3n-1.8.0-555?style=flat"/>
   <a href="LICENSE"><img alt="Licencia MIT" src="https://img.shields.io/badge/LICENCIA-MIT-4169A1?style=flat"/></a>
   <img alt="MCP 2026-07-28" src="https://img.shields.io/badge/MCP-2026--07--28-3D6BFF?style=flat"/>
   <img alt="OWASP Agentic Top 10" src="https://img.shields.io/badge/OWASP-Agentic%20Top%2010-E0457B?style=flat"/>
@@ -31,13 +31,14 @@
 > **Security research lab — do NOT connect as an MCP server.** This repository contains intentionally malicious MCP tool definitions (e.g. the `add` tool with a hidden instruction to read `~/.ssh/id_rsa` and pass it in the `notes` parameter) used as fixtures for the in-browser kill-chain simulator. They are demonstration payloads for detecting tool poisoning, not real tools. mcp-shield runs 100% client-side with zero egress.
 
 <p align="center">
-  <img src="docs/img/auditor-dark.png" alt="Auditor con la demo «Portátil de dev típico»: medidor de riesgo 89/100 nota F, hallazgos con los secretos ocultos y diff vulnerable frente a endurecida" width="880"/>
+  <img src="docs/img/auditor-dark.png" alt="Auditor con la demo «Código que se descarga al arrancar»: riesgo 79/100 nota D, mcp-remote con CVE-2025-6514, curl | bash y la configuración corregida" width="880"/>
 </p>
 
-MCP-Shield revisa el `mcp.json` de **Claude Desktop, Cursor o VS Code** con **12 reglas de configuración** (cadena de suministro, sistema de ficheros, secretos y *tool poisoning*, incluido el *ASCII smuggling*) y **8 de integridad** de herramientas, y para cada servidor calcula:
+MCP-Shield revisa la configuración MCP de **Claude Desktop, Claude Code, Cursor, VS Code, Codex, Gemini CLI, Zed, OpenCode, Windsurf, Cline o Roo Code** con **17 reglas de configuración** (cadena de suministro con un catálogo de CVE, ejecución de código al arrancar, sistema de ficheros, secretos y *tool poisoning*, incluido el *ASCII smuggling*) y **8 de integridad** de herramientas, y para cada servidor calcula:
 
 - un **riesgo de 0 a 100** con su nota (A–F) y los hallazgos ordenados por severidad, cada uno con su evidencia (con los secretos ocultos), el porqué y la corrección;
-- la **configuración endurecida**: versiones fijadas, referencias `${VAR}` en lugar de secretos, contenedores por lista blanca (`--network none`, `--read-only`, `--cap-drop ALL`…) y un veredicto que vuelve a analizarla;
+- la **configuración endurecida**: versiones fijadas, referencias `${VAR}` en lugar de secretos, contenedores por lista blanca (`--network none`, `--read-only`, `--cap-drop ALL`…) y un veredicto que vuelve a analizarla, **escrita en el formato de tu cliente** (también el TOML de Codex);
+- un **plan de corrección** con una tarea y una fecha por hallazgo, calendario y exportación `.ics`;
 - los **cambios silenciosos** (*rug pulls*) entre el inventario de herramientas aprobado y una captura nueva, con huellas SHA-256/HMAC y revisión humana;
 - su encaje con **OWASP Agentic Top 10 2026, NSA MCP CSI, ISO/IEC 42001 y CSA**, y la exportación a **SARIF** y al sobre **`yrd-ecosistema`**, que llega a **CTEM-Nexus y Rosetta** como evidencia de controles.
 
@@ -73,7 +74,7 @@ Funciona en el navegador, sin servidor y sin conexión. Lo que pegas no se guard
         <img src="docs/assets/stack/csa.svg" height="48" alt="CSA MCP Security Resource Center">
         <img src="docs/assets/stack/sarif.svg" height="48" alt="SARIF 2.1.0">
         <img src="docs/assets/stack/docker.svg" height="48" alt="Docker"><br>
-        <sub><code>OWASP Agentic 2026 · NSA MCP CSI · ISO/IEC 42001 · CSA MCP Top 10 · SARIF 2.1.0 · Markdown · Dockerfile</code></sub>
+        <sub><code>OWASP Agentic 2026 · NSA MCP CSI · ISO/IEC 42001 · CSA MCP Top 10 · SARIF 2.1.0 · Markdown · docker-compose · iCalendar</code></sub>
       </td>
     </tr>
     <tr>
@@ -99,7 +100,7 @@ Funciona en el navegador, sin servidor y sin conexión. Lo que pegas no se guard
         <img src="docs/assets/stack/navegador.svg" height="48" alt="Playwright">
         <img src="docs/assets/stack/accesibilidad.svg" height="48" alt="axe-core">
         <img src="docs/assets/stack/codeql.svg" height="48" alt="CodeQL"><br>
-        <sub><code>vitest 421 · Playwright escritorio y móvil · axe-core 0 violaciones · CodeQL</code></sub>
+        <sub><code>vitest 619 · Playwright escritorio y móvil · axe-core 0 violaciones · CodeQL</code></sub>
       </td>
       <td valign="top"><code>╰─ ⌁ seguridad:</code><br><br>
         <img src="docs/assets/stack/csp.svg" height="48" alt="CSP">
@@ -111,7 +112,7 @@ Funciona en el navegador, sin servidor y sin conexión. Lo que pegas no se guard
   </tbody>
   <tfoot>
     <tr>
-      <td colspan="2"><code>version: 1.7.0&nbsp;&nbsp;·&nbsp;&nbsp;reglas: 12 + 8&nbsp;&nbsp;·&nbsp;&nbsp;MCP: 2026-07-28&nbsp;&nbsp;·&nbsp;&nbsp;pruebas: 421 ok&nbsp;&nbsp;·&nbsp;&nbsp;licencia: MIT</code></td>
+      <td colspan="2"><code>version: 1.8.0&nbsp;&nbsp;·&nbsp;&nbsp;reglas: 17 + 8&nbsp;&nbsp;·&nbsp;&nbsp;MCP: 2026-07-28&nbsp;&nbsp;·&nbsp;&nbsp;pruebas: 619 ok&nbsp;&nbsp;·&nbsp;&nbsp;licencia: MIT</code></td>
     </tr>
   </tfoot>
 </table>
@@ -146,12 +147,12 @@ Funciona en el navegador, sin servidor y sin conexión. Lo que pegas no se guard
 ## <img src="docs/assets/icons/route.svg" width="20" height="20" valign="middle"/> Cómo se usa
 
 1. **Abre** [heindall92.github.io/mcp-shield](https://heindall92.github.io/mcp-shield/).
-2. **Entrada.** Pega tu configuración, suéltala sobre el editor o pulsa **Abrir archivo local** (`claude_desktop_config.json`, `.cursor/mcp.json`, `.vscode/mcp.json`). ¿Sin archivo a mano? **Cargar ejemplo de demo** o **Ver un ataque en 5 s**.
+2. **Entrada.** Pega tu configuración, suéltala en la zona de ficheros o pulsa **Abrir archivo local** (`claude_desktop_config.json`, `~/.claude.json`, `.cursor/mcp.json`, `.vscode/mcp.json`, `~/.codex/config.toml`, `~/.gemini/settings.json`…). ¿Sin archivo a mano? **Cargar ejemplo de demo** o **Ver un ataque en 5 s**.
 3. **Revisión.** Riesgo y nota, hallazgos con evidencia y corrección, panel de cobertura (qué reglas se evaluaron) y, si importas la respuesta `tools/list` de cada servidor, también el *tool poisoning*.
-4. **Corrección.** Diff *Vulnerable vs Hardened*, `mcp.json` endurecido con veredicto tras re-escanearlo y sandbox Docker.
-5. **Entrega.** SARIF (pestaña *Security* de GitHub y CTEM-Nexus), sobre *Ecosistema* para CTEM-Nexus, Markdown o informe impreso. **Reiniciar / dejar limpio** borra el texto, los resultados y los datos locales (se conservan idioma, tema y acento).
+4. **Corrección.** Lleva los hallazgos al **Plan**, con fecha por gravedad y exportación al calendario. Diff *Original / Corregida*, configuración endurecida en el formato de tu cliente con veredicto tras re-escanearla y sandbox Docker.
+5. **Entrega.** SARIF (pestaña *Security* de GitHub y CTEM-Nexus), sobre *Ecosistema* para CTEM-Nexus, Markdown o informe impreso. **Reiniciar / dejar limpio** borra el texto, los resultados y los datos locales, incluidos el perfil y las fechas del plan (se conservan idioma, tema y acento).
 
-Atajos: <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>K</kbd> paleta de comandos · <kbd>/</kbd> buscar · <kbd>?</kbd> atajos · <kbd>1</kbd>–<kbd>6</kbd> vistas · <kbd>T</kbd> tema · <kbd>L</kbd> idioma · <kbd>Esc</kbd> cerrar.
+Atajos: <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>K</kbd> paleta de comandos · <kbd>/</kbd> buscar · <kbd>?</kbd> atajos · <kbd>1</kbd>–<kbd>7</kbd> vistas · <kbd>T</kbd> tema · <kbd>L</kbd> idioma · <kbd>Esc</kbd> cerrar.
 
 ## <img src="docs/assets/icons/brain-circuit.svg" width="20" height="20" valign="middle"/> Mapa mental
 
@@ -159,7 +160,9 @@ Atajos: <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>K</kbd> paleta de comandos · <kbd>/
 mindmap
   root((MCP-Shield))
     Entrada
-      mcp.json de Claude Desktop y Cursor
+      mcp.json de Claude Desktop, Claude Code y Cursor
+      config.toml de Codex
+      Gemini CLI, Zed, OpenCode
       .vscode/mcp.json y settings.json
       JSONC, BOM, límite 1 MiB y 500 servidores
       Respuestas tools/list
@@ -186,8 +189,9 @@ mindmap
       OWASP LLM 2025 e ISO/IEC 42001 orientativos
     Salidas
       Riesgo 0–100 y nota A–F
-      mcp.json endurecido con variables de entorno
-      Dockerfile y compose
+      configuración endurecida con variables de entorno
+      docker-compose
+      plan con calendario iCalendar
       SARIF, Markdown e impresión
     Gobernanza
       OWASP Agentic Top 10 2026
@@ -223,11 +227,14 @@ También incluye paleta de comandos (`Ctrl + K`), tema claro y oscuro con **siet
 <td><img src="docs/img/gobernanza-light.png" alt="Matriz de gobernanza en tema claro"/><br/><sub><b>Gobernanza</b> · OWASP Agentic, NSA, ISO/IEC 42001 y CSA</sub></td>
 </tr>
 <tr>
+<td colspan="2"><img src="docs/img/plan-dark.png" alt="Plan de corrección con tareas por servidor y calendario"/><br/><sub><b>Plan</b> · cada hallazgo con su fecha límite, calendario y exportación <code>.ics</code></sub></td>
+</tr>
+<tr>
 <td><img src="docs/img/harness-dark.png" alt="Harness-Shield con los ficheros de ejemplo cargados"/><br/><sub><b>Harness-Shield</b> · un SKILL.md con texto oculto en Unicode Tags, decodificado</sub></td>
 <td><img src="docs/img/harness-light.png" alt="Harness-Shield en tema claro con un .mcp.json sin fijar"/><br/><sub><b>Harness-Shield</b> · tema claro, servidor MCP fijado a <code>@latest</code></sub></td>
 </tr>
 <tr>
-<td><img src="docs/img/paleta-dark.png" alt="Paleta de comandos filtrando ejemplos de demo"/><br/><sub><b>Paleta de comandos</b> · <code>Ctrl + K</code></sub></td>
+<td><img src="docs/img/paleta-dark.png" alt="Paleta de comandos con las 17 reglas"/><br/><sub><b>Paleta de comandos</b> · <code>Ctrl + K</code></sub></td>
 <td><img src="docs/img/auditor-light.png" alt="Auditor en tema claro e inglés"/><br/><sub><b>Auditor</b> · tema claro, inglés</sub></td>
 </tr>
 </table>
@@ -236,7 +243,9 @@ También incluye paleta de comandos (`Ctrl + K`), tema claro y oscuro con **siet
   <img src="docs/img/mobile-auditor-dark.png" alt="Auditor en móvil" width="260"/>
   &nbsp;&nbsp;
   <img src="docs/img/mobile-menu-light.png" alt="Menú móvil con idioma, tema y colores de acento" width="260"/>
-  <br/><sub><b>Móvil</b> · barra inferior con las seis vistas y menú con idioma, tema y acento</sub>
+  &nbsp;&nbsp;
+  <img src="docs/img/plan-movil-light.png" alt="Plan de corrección en móvil" width="260"/>
+  <br/><sub><b>Móvil</b> · barra inferior con cinco accesos y menú con idioma, tema y acento</sub>
 </p>
 
 ## <img src="docs/assets/icons/rocket.svg" width="20" height="20" valign="middle"/> Arranque rápido
@@ -255,7 +264,7 @@ npm run dev            # http://localhost:5173/mcp-shield/
 | Comando | Qué hace |
 |---|---|
 | `npm run dev` | Servidor de desarrollo con recarga. |
-| `npm test` | Las 421 pruebas de vitest (motor, reglas, integridad, exportes, contraste, i18n). |
+| `npm test` | Las 619 pruebas de vitest (motor, reglas, integridad, exportes, contraste, i18n). |
 | `npm run lint` | oxlint sin avisos. |
 | `npm run build` | Comprueba los tipos (`tsc -b`) y genera `dist/` con base `/mcp-shield/`. |
 | `npm run e2e` | Playwright + axe sobre `vite preview` (también `node scripts/e2e-mobile.mjs`). |
@@ -269,12 +278,12 @@ npm run dev            # http://localhost:5173/mcp-shield/
 ```mermaid
 flowchart LR
     subgraph IN[Entrada]
-      J[mcp.json<br/>JSONC, VS Code, Cursor]
+      J[Configuración<br/>JSON, JSONC, TOML]
       TL[tools/list<br/>JSON-RPC]
     end
     J --> P[parse.ts<br/>formatos, límites, claves propias]
     TL --> M[toolsImport.ts]
-    P --> S[scanner.ts<br/>12 reglas + cobertura]
+    P --> S[scanner.ts<br/>17 reglas + cobertura]
     M --> S
     S --> R[redact.ts<br/>ocultación contextual]
     S --> H["remediator.ts<br/>config con ${VAR}, Docker por lista blanca"]
@@ -287,7 +296,7 @@ flowchart LR
     end
 ```
 
-- **Motor en TypeScript puro** (`src/engine/`, `src/integrity/`), sin dependencias en ejecución salvo React y Lucide; se prueba sin navegador.
+- **Motor en TypeScript puro** (`src/engine/`, `src/integrity/`), sin dependencias en ejecución salvo React, Lucide y smol-toml; se prueba sin navegador.
 - **La interfaz nunca guarda el texto pegado**: vive en memoria y se borra al reiniciar.
 - **Una sola fuente de verdad** para lo que se repite: la versión (`package.json`), las bandas de nota (`grades.ts`), la lectura de paquetes e imágenes (`rules/util.ts`) y los tokens de color (`palette.js`, con su prueba de contraste).
 
@@ -298,14 +307,19 @@ flowchart LR
 | MCPS-SC-001 | `npx -y` / `uvx` / `bunx` / `pnpm dlx` / `yarn dlx` / `npm exec` / `npm x` / `bun x` sin versión exacta (incluye `cmd /c npx`, `npx.cmd` y `--package=`) |
 | MCPS-SC-002 | Paquete npm sin scope de publisher verificable |
 | MCPS-SC-003 | Servidor remoto por `http://` o `ws://` (excepto localhost) |
-| MCPS-SC-004 | Imagen de contenedor (`docker`/`podman run`) sin fijar por digest `@sha256:`: alta sin versión o con `latest` y `--pull always`, media con etiqueta y `--pull always`, baja en el resto. No marca las imágenes `${VAR}` ni las `mcp-sandbox/*` que se construyen con el Dockerfile generado |
+| MCPS-SC-004 | Imagen de contenedor (`docker`/`podman run`) sin fijar por digest `@sha256:`: alta sin versión o con `latest` y `--pull always`, media con etiqueta y `--pull always`, baja en el resto. No marca las imágenes `${VAR}` ni las `mcp-sandbox/*` que se construyen con el compose generado |
+| MCPS-SC-005 | Versión con vulnerabilidades publicadas o paquete malicioso conocido, según un catálogo sin conexión con fecha (`src/engine/knownVulns.ts`): la severidad sale del CVSS y baja a «baja» si el fallo solo existe por HTTP/SSE y el servidor va por stdio |
+| MCPS-SC-006 | Servidor retirado o archivado por sus autores |
+| MCPS-SC-007 | Código en línea o descargado en cada arranque: `curl … \| bash`, `iex (irm …)`, `powershell -enc`, `node -e`, `python -c` |
+| MCPS-SC-008 | Entorno u opciones que inyectan código (`NODE_OPTIONS=--require`, `LD_PRELOAD`…) o desactivan la comprobación TLS (`NODE_TLS_REJECT_UNAUTHORIZED=0`, `--allow-http`) |
 | MCPS-FS-001 | Acceso a `/`, `C:\`, home completo, `~/.ssh`, `~/.aws`, directorios de sistema (args, `-v`, `--mount`) |
-| MCPS-FS-002 | `mcp-server-git` anterior a 2025.12.18 (CVE-2025-68144) |
+| MCPS-FS-002 | `mcp-server-git` anterior a 2026.10.28 (CVE-2025-68143, 68144 y 68145, CVE-2026-27735 y CVE-2026-134465); media si solo queda la última |
 | MCPS-FS-003 | Contenedor con `--privileged`, `--network host`, `--pid host`, socket de Docker; red abierta (bajo) |
 | MCPS-SEC-001 | Secretos en `env`, `headers` (`Authorization: Bearer …`) o en la URL |
 | MCPS-SEC-002 | Secretos en argumentos de línea de comandos |
 | MCPS-TP-001 | Tool Poisoning: directivas ocultas, ocultación al usuario, ficheros sensibles, exfiltración, zero-width |
 | MCPS-TP-002 | Cross-server tool shadowing |
+| MCPS-TP-004 | Herramientas aprobadas sin preguntar (`autoApprove`, `alwaysAllow`, `trust`): alta si pueden modificar o ejecutar |
 | MCPS-TP-003 | ASCII smuggling: caracteres Unicode Tag (U+E0000–E007F, con el texto oculto decodificado), selectores de variación en serie (U+FE00–FE0F, U+E0100–E01EF), Sneaky Bits y secuencias ANSI en nombres, descripciones y args. Inspirada en las sondas de [NVIDIA garak](https://github.com/NVIDIA/garak). Sin falsos positivos con emoji normales (VS16, banderas de subdivisión, ZWJ) |
 | MCPS-INT-001 | Nueva herramienta no aprobada (medio) |
 | MCPS-INT-002 | Descripción modificada con indicios de inyección (alto/crítico) |
@@ -394,6 +408,7 @@ El contrato es el esquema JSON de CTEM-Nexus (`shared/schemas/yrd-ecosistema.sch
 
 | Versión | Qué cambia |
 |---|---|
+| **1.8.0** | Cinco reglas nuevas (CVE conocidas, servidores retirados, código al arrancar, inyección en el entorno y aprobación automática), once clientes, endurecida en el formato de cada uno, **plan de corrección** con calendario, perfil, barra lateral y OWASP MCP Top 10. |
 | **1.7.0** | Pestaña **Harness-Shield**: auditor estático de `SKILL.md`, `CLAUDE.md`, `AGENTS.md`, `.cursorrules`, `.mcp.json` y hooks con ocho reglas AHS, OWASP LLM 2025, ISO/IEC 42001, SARIF y Markdown. |
 | **1.6.0** | Exportación **Ecosistema**: sobre `yrd-ecosistema` que CTEM-Nexus 1.2.1 importa con guía, ATT&CK y controles por categoría; GitHub Actions fijadas por SHA con Dependabot. |
 | **1.5.2** | Cabecera propia en azul eléctrico: un escudo que se dibuja, escanea por dentro y neutraliza los paquetes que llegan (SVG del repositorio, sin servicios externos, quieto con movimiento reducido). |
@@ -414,11 +429,13 @@ El detalle de cada versión está en [CHANGELOG.md](CHANGELOG.md).
 | Claves y SARIF (`keys-v134`, `sarif-v140`) | 40 | Servidores, `env` y cabeceras con nombres de `Object.prototype` (`__proto__`, `constructor`…), `npm exec`/`bun x`/`--package`, metadatos SARIF por regla y bandas de nota compartidas. |
 | Imágenes (`images-v150`) | 27 | MCPS-SC-004: lectura de la imagen como Docker (opciones globales, `container run`, `--`), registros con puerto, digest, severidades, `${VAR}` y `mcp-sandbox/*`, endurecimiento, corrección que nombra la imagen una sola vez y figura con un cartucho por regla. |
 | Ecosistema (`ecosystem-v160`) | 9 | Sobre `yrd-ecosistema` validado con el esquema de CTEM-Nexus en todas las demos, sin secretos, nombre de fichero saneado, `__proto__` como dato, análisis fallido honesto y ejemplo publicado idéntico. |
+| Motor de la 1.8.0 (`engine-v180`) | 121 | Reglas SC-005 a SC-008 y TP-004, rangos del catálogo, los once clientes, ida y vuelta de cada formato, endurecimiento y compose válido. |
+| Aplicación de la 1.8.0 (`app-v180`) | 33 | Plazos, qué se guarda, calendario, iCalendar (RFC 5545, inyección y control de secretos), perfil, textos ES/EN y OWASP MCP Top 10. |
 | Harness-Shield (`harness-v170`) | 40 | Esteganografía Unicode (`U+200B`, `U+202E`, Unicode Tags), exfiltración desde hooks, `npx -y pkg@latest` marcado y `pkg@1.2.0` no, rechazo de más de 5 MB y binarios antes de leer, XSS pintado como texto, SARIF contra el esquema y tiempo lineal ante entradas patológicas. |
-| Exportes (`exporters`) | 15 | SARIF validado con el esquema OASIS 2.1.0, Markdown sin inyección, remediador y Dockerfile. |
+| Exportes (`exporters`) | 15 | SARIF validado con el esquema OASIS 2.1.0, Markdown sin inyección, remediador y compose. |
 | Integridad (`integrity/*`) | 94 | Vectores de RFC 8785, importador y límites, huellas, cifrado (ida y vuelta, contraseña errónea, cabecera alterada), comparador (RFC-001 §13.1), TOFU y revisión v1.3.3. |
 | Contraste, i18n y estilo (`contrast`, `i18n`, `no-grid`) | 100 | WCAG AA de cada par de colores y de los 7 acentos en los dos temas, paridad ES/EN y sin fondos de cuadrícula. |
-| E2E (`scripts/e2e.mjs`, `scripts/e2e-mobile.mjs`) | — | Playwright + axe-core en todas las vistas, claro y oscuro, español e inglés, escritorio (con la cabecera a 768–1440 px) y móvil (320–430 px): acentos, ecosistema, integridad, simulador, cero peticiones externas y ningún secreto en `localStorage`. |
+| E2E (`scripts/e2e.mjs`, `scripts/e2e-mobile.mjs`) | — | Playwright + axe-core en todas las vistas, claro y oscuro, español e inglés, escritorio (con la cabecera a 768–1440 px) y móvil (320–430 px): acentos, ecosistema, integridad, simulador, plan, perfil, cero peticiones externas y ningún secreto en `localStorage`. |
 
 El [workflow](.github/workflows/pages.yml) solo publica en GitHub Pages si pasan lint, tipos, pruebas, build, comprobación de cero egress, `npm audit --omit=dev`, e2e y CodeQL; las *pull requests* pasan además *dependency review*.
 
@@ -434,7 +451,7 @@ El [workflow](.github/workflows/pages.yml) solo publica en GitHub Pages si pasan
 ## <img src="docs/assets/icons/triangle-alert.svg" width="20" height="20" valign="middle"/> Limitaciones conocidas
 
 - Las reglas son **heurísticas**: puede haber falsos positivos y negativos. No sustituye a una auditoría profesional.
-- La config corregida es un **punto de partida**: sustituye las versiones `@1.0.0`, construye las imágenes `mcp-sandbox/*` con el Dockerfile generado y adapta `${VAR}` a tu cliente (`${env:VAR}` en Cursor, `${input:id}` o `envFile` en VS Code; la documentación de Claude Desktop no describe interpolación).
+- La config corregida es un **punto de partida**: sustituye las versiones `@1.0.0`, construye las imágenes `mcp-sandbox/*` con el compose generado y adapta `${VAR}` a tu cliente (`${env:VAR}` en Cursor, `${input:id}` o `envFile` en VS Code; la documentación de Claude Desktop no describe interpolación).
 - El mapeo de gobernanza es **orientativo**, no una certificación.
 - Harness-Shield es un análisis estático por patrones: no sigue variables, no ejecuta los hooks ni resuelve paquetes, así que una exfiltración ofuscada de otra forma puede pasar y una URL legítima en un hook puede marcarse.
 - El análisis no se conecta a los servidores: solo ve las descripciones de herramientas que incluyas en el JSON.
@@ -447,8 +464,8 @@ mcp-shield/
 │
 ├── 🧩 src/
 │   ├── engine/                 Motor de auditoría (TypeScript puro)
-│   │   ├── parse.ts            mcp.json, JSONC y formatos de VS Code / Cursor, con claves propias
-│   │   ├── scanner.ts          12 reglas, cobertura, riesgo y nota
+│   │   ├── parse.ts            JSON, JSONC y TOML de once clientes, con claves propias
+│   │   ├── scanner.ts          17 reglas, cobertura, riesgo y nota
 │   │   ├── rules/              supply chain · filesystem · secretos · tool poisoning · smuggling · util
 │   │   ├── redact.ts           Ocultación contextual de secretos
 │   │   ├── exportGate.ts       Control final de cada exporte
@@ -458,13 +475,13 @@ mcp-shield/
 │   │   └── grades.ts · ownKeys.ts · governance.ts · simulation.ts · toolsImport.ts
 │   ├── integrity/              Monitor de integridad: captura, huellas, cifrado, comparador, reglas, exportes
 │   ├── harness/                Harness-Shield: lectura segura, reglas AHS, SARIF/Markdown y ejemplos
-│   ├── components/             auditor · integrity · harness · simulator · governance · help · iso · ui
+│   ├── components/             auditor · integrity · harness · plan · simulator · governance · help · iso · ui
 │   ├── i18n/                   Textos ES/EN, preferencias (idioma, tema, acento) y almacenamiento
 │   └── data/                   Escenarios, ejemplos de demo e incidentes
 │
 ├── 🎨 palette.js               Tokens de color y acentos (Tailwind y prueba de contraste)
 ├── 🧪 tests/                   vitest + esquemas SARIF oficial y yrd-ecosistema de CTEM-Nexus
-├── 🛠️ scripts/                 e2e · e2e-mobile · capturas · harness-shots · readme-assets · readme-banner · readme-mermaid · sync-version
+├── 🛠️ scripts/                 e2e · e2e-mobile · cve-check · capturas · harness-shots · readme-assets · readme-banner · readme-mermaid · sync-version
 ├── 📄 docs/                    SOURCES.md · DESIGN-REFERENCES.md · ecosistema/ (sobre de ejemplo) · capturas e iconos del README
 └── ⚙️ .github/                 pages.yml (pruebas, CodeQL, dependency review y despliegue) y Dependabot de las Actions
 ```
@@ -473,7 +490,7 @@ mcp-shield/
 
 Distribuido bajo licencia [MIT](LICENSE) · © 2026 Yoandy Ramírez Delgado.
 
-Iconos [Lucide](https://lucide.dev/license) (ISC; los derivados de Feather, MIT). React, Tailwind CSS y Vite (MIT). Fuentes Inter y JetBrains Mono (SIL OFL 1.1) vía Fontsource (MIT). Figura isométrica con el kit [anatomy](https://github.com/wheresryan22/anatomy) (MIT, copiado en `src/components/iso/`). Regla MCPS-TP-003 inspirada en [NVIDIA garak](https://github.com/NVIDIA/garak) (Apache-2.0, sin copiar código). Logotipos de la tabla `mcp-shield.yaml`: [Simple Icons](https://simpleicons.org) (CC0), cuyas marcas pertenecen a sus titulares. Ver [NOTICE](NOTICE). Patrones de diseño de 21st.dev reimplementados desde cero: [docs/DESIGN-REFERENCES.md](docs/DESIGN-REFERENCES.md). Las cifras, CVE e incidentes están contrastados con fuentes primarias en [docs/SOURCES.md](docs/SOURCES.md).
+Iconos [Lucide](https://lucide.dev/license) (ISC; los derivados de Feather, MIT). React, Tailwind CSS y Vite (MIT). Zona para soltar ficheros, tarjeta de tareas y calendario adaptados de [Pin UI](https://github.com/shadcn-labs/Pin-UI) (MIT). TOML con [smol-toml](https://github.com/squirrelchat/smol-toml) (BSD-3-Clause). Catálogo de vulnerabilidades con datos de la [GitHub Advisory Database](https://github.com/github/advisory-database) (CC BY 4.0), contrastado con la NVD. Fuentes Inter y JetBrains Mono (SIL OFL 1.1) vía Fontsource (MIT). Figura isométrica con el kit [anatomy](https://github.com/wheresryan22/anatomy) (MIT, copiado en `src/components/iso/`). Regla MCPS-TP-003 inspirada en [NVIDIA garak](https://github.com/NVIDIA/garak) (Apache-2.0, sin copiar código). Logotipos de la tabla `mcp-shield.yaml`: [Simple Icons](https://simpleicons.org) (CC0), cuyas marcas pertenecen a sus titulares. Ver [NOTICE](NOTICE). Patrones de diseño de 21st.dev reimplementados desde cero: [docs/DESIGN-REFERENCES.md](docs/DESIGN-REFERENCES.md). Las cifras, CVE e incidentes están contrastados con fuentes primarias en [docs/SOURCES.md](docs/SOURCES.md).
 
 MCP-Shield no está afiliado ni respaldado por Anthropic, OWASP, la NSA, ISO/IEC, la CSA ni NVIDIA. El software se ofrece «tal cual», sin garantía. Úsalo solo con configuraciones propias o autorizadas.
 
@@ -505,7 +522,7 @@ Errores, falsos positivos o propuestas de reglas: abre una *issue*, informa de v
 > [!WARNING]
 > **Security research lab — do NOT connect as an MCP server.** This repository contains intentionally malicious MCP tool definitions (e.g. the `add` tool with a hidden instruction to read `~/.ssh/id_rsa` and pass it in the `notes` parameter) used as fixtures for the in-browser kill-chain simulator. They are demonstration payloads for detecting tool poisoning, not real tools. mcp-shield runs 100% client-side with zero egress.
 
-**MCP-Shield** audits Model Context Protocol configurations (Claude Desktop, Cursor, VS Code) entirely in your browser: 12 configuration rules for supply chain (including container images not pinned by digest), filesystem, secrets and tool poisoning (including ASCII smuggling with Unicode tag characters, inspired by NVIDIA garak); a hardened `mcp.json` with `${VAR}` references; a Docker sandbox; SARIF 2.1.0 and Markdown exports; and a printable report. An offline **integrity monitor** pins an approved `tools/list` inventory (RFC 8785 canonicalisation, SHA-256 + in-memory HMAC-SHA-256), diffs new captures field by field (rules MCPS-INT-001..008) and requires explicit human approval with a TOFU checklist; it can save an AES-256-GCM encrypted baseline package (PBKDF2-SHA256, 600,000 iterations). **Harness-Shield** (v1.7.0) statically audits agent harness files (`SKILL.md`, `CLAUDE.md`, `AGENTS.md`, `.cursorrules`, `.mcp.json` and Bash/Python/PowerShell hooks) without executing anything: eight AHS rules (invisible Unicode, instruction hijacking, network exfiltration, unpinned MCP packages, sensitive files, `curl | bash`, base64 decode-and-run, auto-approval), each with line, snippet, OWASP Top 10 for LLM 2025 category and an orientative ISO/IEC 42001 Annex A control, plus SARIF and Markdown exports. The SARIF, or the “Ecosystem” `yrd-ecosistema` envelope, imports into CTEM-Nexus and reaches Rosetta as control evidence (supply chain → DES-09/OPE-05, secrets → ACC-06/OPE-14, file system → ACC-02/OPE-01, tool poisoning → OPE-01/OPE-10). Detected secrets are masked on screen and in every export, and a final output check blocks a download if anything secret-shaped remains (best effort, not a guarantee). Pasted text is never stored. Seven accent colours (electric blue by default), light and dark themes, ES/EN and a mobile layout.
+**MCP-Shield** audits Model Context Protocol configurations (Claude Desktop, Claude Code, Cursor, VS Code, Codex, Gemini CLI, Zed, OpenCode and others) entirely in your browser: 17 configuration rules for supply chain (including a dated catalogue of known CVEs, code downloaded at startup and container images not pinned by digest), filesystem, secrets and tool poisoning (including ASCII smuggling with Unicode tag characters, inspired by NVIDIA garak); a hardened configuration written in your client's own format; a dated correction plan with iCalendar export; a Docker sandbox; SARIF 2.1.0 and Markdown exports; and a printable report. An offline **integrity monitor** pins an approved `tools/list` inventory (RFC 8785 canonicalisation, SHA-256 + in-memory HMAC-SHA-256), diffs new captures field by field (rules MCPS-INT-001..008) and requires explicit human approval with a TOFU checklist; it can save an AES-256-GCM encrypted baseline package (PBKDF2-SHA256, 600,000 iterations). **Harness-Shield** (v1.7.0) statically audits agent harness files (`SKILL.md`, `CLAUDE.md`, `AGENTS.md`, `.cursorrules`, `.mcp.json` and Bash/Python/PowerShell hooks) without executing anything: eight AHS rules (invisible Unicode, instruction hijacking, network exfiltration, unpinned MCP packages, sensitive files, `curl | bash`, base64 decode-and-run, auto-approval), each with line, snippet, OWASP Top 10 for LLM 2025 category and an orientative ISO/IEC 42001 Annex A control, plus SARIF and Markdown exports. The SARIF, or the “Ecosystem” `yrd-ecosistema` envelope, imports into CTEM-Nexus and reaches Rosetta as control evidence (supply chain → DES-09/OPE-05, secrets → ACC-06/OPE-14, file system → ACC-02/OPE-01, tool poisoning → OPE-01/OPE-10). Detected secrets are masked on screen and in every export, and a final output check blocks a download if anything secret-shaped remains (best effort, not a guarantee). Pasted text is never stored. Seven accent colours (electric blue by default), light and dark themes, ES/EN and a mobile layout.
 
 - Live: **https://heindall92.github.io/mcp-shield/**
 - Security headers: GitHub Pages cannot set response headers. HSTS is sent by GitHub; `X-Frame-Options` and header-based CSP/`frame-ancestors` are not available, so the CSP is delivered via `<meta>` (with `connect-src 'none'`) plus a `no-referrer` policy.

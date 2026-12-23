@@ -8,21 +8,13 @@ import { INT_RULES } from '../../integrity/rules/integrityRules'
 import { intHelp } from '../../i18n/integrity'
 import { hsHelp } from '../../i18n/harness'
 import { HS_RULES } from '../../harness/rules'
+import { ALL_RULES } from '../../engine/scanner'
+import { CATALOG, CATALOG_DATE } from '../../engine/knownVulns'
+import { appStrings } from '../../i18n/app'
 
 
 const RULES: [string, string, string][] = [
-  ['MCPS-SC-001', 'Paquete sin versión fijada (npx -y / uvx / npm exec / dlx)', 'Unpinned package (npx -y / uvx / npm exec / dlx)'],
-  ['MCPS-SC-002', 'Publisher npm sin scope verificable', 'npm publisher without a verifiable scope'],
-  ['MCPS-SC-003', 'Servidor remoto sin TLS', 'Remote server without TLS'],
-  ['MCPS-SC-004', 'Imagen de contenedor sin fijar por digest', 'Container image not pinned by digest'],
-  ['MCPS-FS-001', 'Exposición excesiva del sistema de ficheros', 'Excessive filesystem exposure'],
-  ['MCPS-FS-002', 'mcp-server-git < 2025.12.18 (CVE-2025-68144)', 'mcp-server-git < 2025.12.18 (CVE-2025-68144)'],
-  ['MCPS-FS-003', 'Contenedor sin aislamiento', 'Container without isolation'],
-  ['MCPS-SEC-001', 'Secreto en env, headers o URL', 'Secret in env, headers or URL'],
-  ['MCPS-SEC-002', 'Secreto en argumentos CLI', 'Secret in CLI arguments'],
-  ['MCPS-TP-001', 'Tool Poisoning en la descripción', 'Tool Poisoning in the description'],
-  ['MCPS-TP-002', 'Cross-server tool shadowing', 'Cross-server tool shadowing'],
-  ['MCPS-TP-003', 'ASCII smuggling: Unicode Tag, selectores de variación, Sneaky Bits y ANSI', 'ASCII smuggling: Unicode Tag, variation selectors, Sneaky Bits and ANSI'],
+  ...ALL_RULES.flatMap(r => [{ id: r.id, name: r.name }, ...(r.emits ?? [])]).sort((a, b) => a.id.localeCompare(b.id)).map(r => [r.id, r.name.es, r.name.en] as [string, string, string]),
   ...INT_RULES.map(r => [r.id, r.name.es, r.name.en] as [string, string, string]),
   ...HS_RULES.map(r => [r.id, r.name.es, r.name.en] as [string, string, string]),
 ]
@@ -40,14 +32,16 @@ const ECO: { n: string; es: string; en: string; repo: string; web: string | null
 const AI_TOOL = { n: 'Auditor LLM', es: 'Pruebas de prompt injection y fuga de datos en LLM', en: 'Prompt-injection and data-leak testing for LLMs', repo: 'auditor_llm', web: 'https://heindall92.github.io/auditor_llm/' }
 const GH = 'https://github.com/heindall92/'
 
+const AUTHOR = [{ id: 'web', url: 'https://yoandyramirez.com' }, { id: 'GitHub', url: 'https://github.com/heindall92' }, { id: 'LinkedIn', url: 'https://www.linkedin.com/in/yoandyrd92/' }, { id: 'Hack The Box', url: 'https://profile.hackthebox.com/profile/019c5812-b4ca-7315-b12f-14db6d2b42fa' }]
+
 const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
 const ext = { target: '_blank', rel: 'noopener noreferrer' } as const
 
 export function Help({ initial }: { initial?: string }) {
   const { t, lang } = usePrefs()
-  const L = (es: string, en: string) => pick(lang, es, en)
+  const L = (es: string, en: string) => pick(lang, es, en), a = appStrings(lang)
   const [q, setQ] = useState('')
-  const keys: [string[], string][] = [[[modKey(), 'K'], t.kPalette], [['/'], t.kSearch], [['?'], t.kHelp], [['1', '2', '3', '4', '5', '6'], t.kTabs], [['T'], t.kTheme], [['L'], t.kLang], [['Esc'], t.kEsc]]
+  const keys: [string[], string][] = [[[modKey(), 'K'], t.kPalette], [['/'], t.kSearch], [['?'], t.kHelp], [['1', '…', '7'], t.kTabs], [['T'], t.kTheme], [['L'], t.kLang], [['Esc'], t.kEsc]]
   const sections = [
     { id: 'uso', title: t.hHow, Icon: Route, text: t.hHowItems.join(' '), body: <ul className="space-y-1.5">{t.hHowItems.map(x => <li key={x}>{x}</li>)}</ul> },
     { id: 'telemetria', title: t.figHow, Icon: Radio, text: `${t.figTitle} ${t.figCaption}`, body: <ZeroTelemetryFigure /> },
@@ -74,6 +68,11 @@ export function Help({ initial }: { initial?: string }) {
     </div> },
     { id: 'acerca', title: t.hAbout, Icon: Info, text: `${t.hAboutBody} ${t.version} ${VERSION}`, body: <div className="space-y-4">
       <p>{t.hAboutBody}</p>
+      <div data-testid="author" className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4">
+        <p className="font-medium text-white">Yoandy Ramírez Delgado</p><p className="text-[0.8125rem] text-slate-400">{a.aboutRole}</p>
+        <ul aria-label={a.aboutLinks} className="mt-3 flex flex-wrap gap-2">{AUTHOR.map(x => <li key={x.url}><a {...ext} href={x.url} className="btn-chip focus-ring min-h-[2.25rem]">{x.id === 'web' ? a.portfolio : x.id}<ExternalLink size={12} aria-hidden /></a></li>)}</ul>
+      </div>
+      <p>{a.catalog(CATALOG_DATE, CATALOG.length)}</p>
       <p className="text-slate-400">{t.version} {VERSION} · MIT</p>
       <div className="flex flex-wrap gap-2">
         <a {...ext} href={REPO} className="btn-ghost focus-ring text-[0.8125rem]"><FolderGit2 size={14} aria-hidden />{t.hRepo}<ExternalLink size={12} aria-hidden /></a>

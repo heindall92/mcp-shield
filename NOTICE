@@ -20,3 +20,10 @@ This product includes or is informed by third-party work:
 
 - Lucide icons - ISC License (portions MIT, from Feather). https://lucide.dev/license
 - React, Tailwind CSS, Vite - MIT License.
+
+- Pin UI (Dynamic Drop Zone, Task Card, Calendar Card) - MIT License. https://github.com/shadcn-labs/Pin-UI
+  Adapted in src/components/ui/DropZone.tsx and src/components/plan/ without the `motion` dependency.
+- smol-toml - BSD 3-Clause License, Copyright (c) Squirrel Chat et al. https://github.com/squirrelchat/smol-toml
+  Full text: public/licenses/smol-toml.txt
+- GitHub Advisory Database - CC BY 4.0. https://github.com/github/advisory-database
+  Affected versions and identifiers in src/engine/knownVulns.ts; descriptions are our own.

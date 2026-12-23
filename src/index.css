@@ -89,3 +89,8 @@ dialog.modal[open]{animation:modal-in .22s cubic-bezier(.23,1,.32,1)}
 .meter-chip-emerald{@apply bg-emerald-400/[0.14] text-emerald-200}.meter-chip-slate{@apply bg-slate-400/[0.14] text-slate-300}.meter-chip-amber{@apply bg-amber-400/[0.12] text-amber-200}.meter-chip-orange{@apply bg-orange-400/[0.14] text-orange-200}.meter-chip-red{@apply bg-red-400/[0.14] text-red-200}
 .meter-needle{transition:left .5s cubic-bezier(.23,1,.32,1)}
 @media (prefers-reduced-motion:reduce){.meter-needle{transition:none}}
+/* Tooltip (v1.8.0): grows from its trigger; the hit area is 44px on touch without taking layout space */
+.tip-pop{animation:tip-in 140ms cubic-bezier(.23,1,.32,1)}
+@keyframes tip-in{from{opacity:0;transform:scale(.97)}}
+@media (pointer:coarse){.tip-btn::after{content:"";position:absolute;inset:-.625rem}}
+@media (prefers-reduced-motion:reduce){.tip-pop{animation:fade-only .12s ease-out}@keyframes fade-only{from{opacity:0}to{opacity:1}}}

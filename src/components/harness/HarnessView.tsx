@@ -6,6 +6,8 @@ import { usePrefs } from '../../i18n/prefs'
 import { hsStrings } from '../../i18n/harness'
 import { useToast } from '../ui/toast'
 import { Badge } from '../ui/Badge'
+import { DropZone } from '../ui/DropZone'
+import { appStrings } from '../../i18n/app'
 import { RiskMeter } from '../auditor/RiskMeter'
 import { HarnessFindingCard } from './HarnessFindingCard'
 import { scanHarness } from '../../harness/scan'
@@ -31,7 +33,6 @@ export function HarnessView({ state, setState }: { state: HarnessState; setState
   const s = hsStrings(lang)
   const toast = useToast()
   const fileRef = useRef<HTMLInputElement>(null)
-  const [drag, setDrag] = useState(false)
   const [sev, setSev] = useState<Severity | 'all'>('all')
   const [pasteName, setPasteName] = useState('CLAUDE.md')
   const [pasteBody, setPasteBody] = useState('')
@@ -95,15 +96,10 @@ export function HarnessView({ state, setState }: { state: HarnessState; setState
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="min-w-0 space-y-4">
-          <section data-testid="hs-drop" aria-label={s.drop} data-drag={drag || undefined}
-            onDragOver={e => { e.preventDefault(); setDrag(true) }} onDragLeave={() => setDrag(false)}
-            onDrop={e => { e.preventDefault(); setDrag(false); void addFiles(e.dataTransfer.files) }}
-            className={`card flex flex-col items-center gap-2 px-4 py-6 text-center transition-colors duration-200 ${drag ? 'border-accent/60 bg-accent/[0.06]' : ''}`}>
-            <span className="grid h-10 w-10 place-items-center rounded-xl border border-white/[0.08] bg-white/[0.04] text-slate-200"><Upload size={18} strokeWidth={1.8} aria-hidden /></span>
-            <p className="text-[0.9375rem] font-medium text-white">{drag ? s.dropActive : s.drop}</p>
-            <p className="max-w-md text-[0.75rem] text-slate-400">{s.dropHint}</p>
+          <section data-testid="hs-drop" aria-label={s.drop} className="space-y-2">
+            <DropZone multiple onFiles={f => void addFiles(f)} accept={ACCEPT} title={s.drop} hint={s.dropHint} active={s.dropActive} done={appStrings(lang).dzDone} />
             <details className="group mt-1 w-full max-w-xl text-left">
-              <summary className="focus-ring mx-auto flex w-fit cursor-pointer list-none items-center gap-1.5 rounded-lg px-2 py-1 text-[0.8125rem] text-slate-300 hover:text-white"><ClipboardPaste size={14} aria-hidden />{s.paste}<ChevronDown size={14} className="transition-transform duration-200 group-open:rotate-180" aria-hidden /></summary>
+              <summary className="focus-ring flex w-fit cursor-pointer list-none items-center gap-1.5 rounded-lg px-2 py-1 text-[0.8125rem] text-slate-300 hover:text-white"><ClipboardPaste size={14} aria-hidden />{s.paste}<ChevronDown size={14} className="transition-transform duration-200 group-open:rotate-180" aria-hidden /></summary>
               <div className="mt-2 space-y-2">
                 <label className="block text-[0.75rem] text-slate-400">{s.pasteName}<input data-testid="hs-paste-name" value={pasteName} onChange={e => setPasteName(e.target.value)} className={inputCls} autoComplete="off" spellCheck={false} /></label>
                 <label className="block text-[0.75rem] text-slate-400">{s.pasteBody}<textarea data-testid="hs-paste" value={pasteBody} onChange={e => setPasteBody(e.target.value)} rows={6} spellCheck={false} className={`${inputCls} font-mono text-[0.75rem]`} /></label>

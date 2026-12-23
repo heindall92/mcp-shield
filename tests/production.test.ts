@@ -103,7 +103,7 @@ describe('false negatives fixed', () => {
   })
   it('FS-002 compares versions numerically', () => {
     const git = (v: string) => ids({ mcpServers: { g: { command: 'uvx', args: [`mcp-server-git==${v}`] } } }).some(x => x.startsWith('MCPS-FS-002'))
-    expect(git('2025.9.25')).toBe(true); expect(git('2025.12.17')).toBe(true); expect(git('2025.12.18')).toBe(false); expect(git('2026.1.14')).toBe(false)
+    expect(git('2025.9.25')).toBe(true); expect(git('2025.12.17')).toBe(true); expect(git('2025.12.18')).toBe(true); expect(git('2026.1.13')).toBe(true); expect(git('2026.1.14')).toBe(true); expect(git('2026.10.27')).toBe(true); expect(git('2026.10.28')).toBe(false)
   })
   it('Authorization header and URL query token', () => {
     expect(ids({ mcpServers: { r: { url: 'https://x.dev/mcp', headers: { Authorization: `Bearer ${SK}` } } } })).toContain('MCPS-SEC-001:critical')
@@ -119,7 +119,7 @@ describe('remediator', () => {
     expect(scanConfig({ mcpServers: { d: f } }).findings.filter(x => x.severity !== 'low')).toEqual([])
   })
   it('keeps remote type/headers', () => { const f = remediate({ mcpServers: { r: { type: 'http', url: 'http://x.dev/mcp', headers: { 'X-Team': 'blue' } } } }).mcpServers.r; expect(f).toMatchObject({ type: 'http', url: 'https://x.dev/mcp', headers: { 'X-Team': 'blue' } }) })
-  it('python Dockerfile for uvx servers', () => { const d = dockerSnippet({ mcpServers: { g: { command: 'uvx', args: ['mcp-server-git'] } } }, 'en'); expect(d).toMatch(/FROM python/); expect(d).toContain('mcp-server-git==2025.12.18'); expect(d).not.toMatch(/npm install/) })
+  it('python Dockerfile for uvx servers', () => { const d = dockerSnippet({ mcpServers: { g: { command: 'uvx', args: ['mcp-server-git'] } } }, 'en'); expect(d).toMatch(/FROM python/); expect(d).toContain('mcp-server-git==2026.10.28'); expect(d).not.toMatch(/npm install/) })
   it('hardened samples stay clean (except the deliberately unfixable docker-escape demo)', () => { for (const s of sampleConfigs.filter(x => x.id !== 'docker-escape')) expect(scanConfig(remediate(s.config)).findings.filter(f => f.severity === 'critical' || f.severity === 'high')).toEqual([]) })
 })
 
