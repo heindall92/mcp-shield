@@ -1,6 +1,21 @@
 # Changelog
 
-## Unreleased
+## 1.8.0 — 2026-12-23 · Lo que el Auditor no veía
+- **Falsos «todo bien» corregidos.** Hasta la 1.7.0, un servidor que arrancaba con `curl … | bash`, `mcp-remote` con ejecución remota de código conocida (CVE-2025-6514), la comprobación TLS desactivada o las herramientas aprobadas sin preguntar no generaban hallazgo, y la configuración corregida podía llamarse «Endurecida» conservándolos. Cinco reglas nuevas:
+  - **MCPS-SC-005** Versión con vulnerabilidades publicadas o paquete malicioso conocido. Catálogo sin conexión, con su fecha a la vista, contrastado con la NVD. Los fallos que solo existen por HTTP/SSE no suben la severidad de un servidor stdio.
+  - **MCPS-SC-006** Servidor retirado o archivado por sus autores, con el sustituto oficial si existe.
+  - **MCPS-SC-007** Código en línea o descargado en cada arranque (`curl | bash`, `iex (irm …)`, `-EncodedCommand`, `node -e`…).
+  - **MCPS-SC-008** Variables u opciones que inyectan código o desactivan TLS.
+  - **MCPS-TP-004** Herramientas aprobadas sin preguntar.
+- **`mcp-server-git` exige la 2026.10.28.** La 2025.12.18 que se recomendaba sigue afectada por CVE-2026-27735 y CVE-2026-134465.
+- **Más clientes.** Lee Claude Code (con sus proyectos), Codex (TOML), Gemini CLI, Zed y OpenCode, además de los anteriores. Avisa de claves duplicadas y de servidores desactivados. También reconoce el paquete cuando va detrás de `env`, `sudo`, `cmd /c`, `sh -c`, `wsl`, `uv tool run` o `pipx run`.
+- **La configuración corregida sale en el formato de tu cliente**, lista para sustituir a la original, y dice qué ha quitado y por qué, qué servidores necesitarán red y cuáles siguen sin aislar. El sandbox es ahora un único `docker-compose.mcp-sandbox.yml`.
+- **Plan de corrección.** Cada hallazgo del Auditor y de Harness-Shield es una tarea con fecha límite según su gravedad (1, 7, 30 y 90 días, modificables), con calendario, filtros y exportación a `.ics` y Markdown. En el navegador solo se guardan una huella y una fecha por tarea.
+- **Interfaz.** Barra lateral por secciones en escritorio y cinco accesos en la barra inferior del móvil; zona para soltar ficheros en el Auditor y en Harness-Shield; perfil opcional que firma los informes; ayudas en contexto; reglas en la paleta (`Ctrl K`); editor fijo al bajar por los hallazgos y lista sin desplazamiento interno. Atajos `1`–`7`.
+- **Gobernanza.** Nueva columna con el OWASP MCP Top 10 (beta), también en cada hallazgo y en el Markdown, e incidente de `mcp-remote`.
+- **`npm run cve-check`** compara el catálogo con la NVD y avisa de CVE retiradas, con otra puntuación o nuevas. Es una herramienta de mantenimiento: la web sigue sin hacer ninguna petición.
+- Nueva dependencia en ejecución: `smol-toml` 1.9.1 (BSD-3-Clause, sin dependencias propias).
+- Pruebas: 619 de vitest (155 más). Las e2e sueltan un TOML de Codex, exportan el calendario, comprueban qué se guarda y recorren el plan de 320 a 430 px.
 - **Los payloads de la demo de Harness-Shield pasan a ser datos.** Viven en `src/data/harness-samples.json` (solo ASCII, cada carácter invisible como `\uXXXX`) y `samples.ts` solo los carga. Un escáner de código leía el `exec(base64.b64decode(…))` del hook de ejemplo como ofuscación del propio proyecto. Las demos y los hallazgos no cambian: la prueba compara cada fichero con el original.
 - **Ecosistema GRC.** La ayuda suma **Atlas GRC**, que enseña la ISO/IEC 27001 desde cero con lecciones, prácticas, simulacros CertiProf y la ciudad de Albatrel que crece contigo, con «Abrir» y «Código». También aparece en la tabla del README. La e2e comprueba las nueve herramientas y los dos enlaces de Atlas.
 

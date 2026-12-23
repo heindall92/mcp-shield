@@ -17,7 +17,7 @@ export const SECRET_PATTERNS: { name: string; re: RegExp }[] = [
 export const SECRET_KEY = /(token|secret|password|passwd|pwd|api[_-]?key|apikey|private[_-]?key|credential|auth|bearer|session|cookie)/i
 
 /** ${VAR}, ${env:VAR}, ${input:id} (VS Code), env:/op:/vault: references and empty strings are not secrets. */
-export const isRef = (v: string) => /^\$\{[^}]+\}$/.test(v.trim()) || /^\$[A-Z_][A-Z0-9_]*$/.test(v.trim()) || /^(env:|op:\/\/|vault:|keychain:)/.test(v) || v.trim() === ''
+export const isRef = (v: string) => /^\$\{[^}]+\}$/.test(v.trim()) || /^\$[A-Z_][A-Z0-9_]*$/.test(v.trim()) || /^\{(env|file):[^}]+\}$/.test(v.trim()) || /^(env:|op:\/\/|vault:|keychain:)/.test(v) || v.trim() === ''
 /** Documentation placeholders such as "<YOUR_TOKEN>", "your-api-key", "xxxx", "changeme". */
 export const isPlaceholder = (v: string) => /^<[^>]+>$/.test(v.trim()) || /^(your[_-]|YOUR_|REPLACE|CHANGE_?ME|changeme|xxx+|\*{3,}|\.\.\.|TODO)/i.test(v.trim())
 

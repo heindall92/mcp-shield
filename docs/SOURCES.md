@@ -32,7 +32,7 @@ Cada afirmación que aparece en la UI se comprobó contra estas fuentes. Lo que 
 ## Retirado o suavizado
 - "CVSS 7.1" sin contexto → se indica NVD 3.1 7.1 **y** GitHub 4.0 6.3.
 - Variante anterior del escenario CVE-2025-68144 que sobrescribía `.zshrc` → sustituida por la cadena publicada (config de git), en versión no funcional.
-- Estadísticas de Enkrypt AI y CVE-2025-6514: no se usan en la UI (no se verificaron para este build).
+- Estadísticas de Enkrypt AI: no se usan en la UI (no se verificaron).
 - El mapeo de gobernanza es orientativo (elaborado por MCP-Shield), no un crosswalk oficial.
 - Escenarios "Tool Poisoning calculadora" y "Tool Shadowing": técnicas reales (Invariant Labs), servidores ficticios → marcados como **ilustrativos**.
 
@@ -69,3 +69,12 @@ Cada afirmación que aparece en la UI se comprobó contra estas fuentes. Lo que 
 - JSON Canonicalization Scheme, RFC 8785 (vectores del apéndice B usados en las pruebas): https://www.rfc-editor.org/rfc/rfc8785
 - OWASP Password Storage Cheat Sheet: «PBKDF2-HMAC-SHA256: 600,000 iterations» (comprobado el 16 oct 2026): https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html
 - Web Crypto API (SHA-256, HMAC, PBKDF2, AES-GCM; sin Argon2): https://www.w3.org/TR/WebCryptoAPI/
+
+## Catálogo de vulnerabilidades (v1.8.0, verificado 23 dic 2026)
+- Identificadores y versiones afectadas: GitHub Advisory Database (CC BY 4.0), https://github.com/advisories. Puntuaciones y descripciones contrastadas con la NVD, https://nvd.nist.gov, mediante `npm run cve-check`. Si la NVD y el aviso difieren se usa la puntuación más alta.
+- CVE-2025-6514 (`mcp-remote`, 0.0.5 a 0.1.15, CVSS 9.6): https://nvd.nist.gov/vuln/detail/CVE-2025-6514
+- CVE-2026-134465 (`mcp-server-git` anterior a 2026.10.28, CVSS 4.0 5.8): https://nvd.nist.gov/vuln/detail/CVE-2026-134465
+- CVE-2026-85661 (`excel-mcp-server`): el CVE cita la 0.1.8; el autor confirma que el arreglo llega en la 1.0.0: https://github.com/haris-musa/excel-mcp-server/issues/149
+- Dejadas fuera a propósito: CVE-2026-10661, 10662 y 10688 de `blender-mcp`, porque dan un commit y no una versión publicada.
+- Versiones publicadas comprobadas en registry.npmjs.org y pypi.org.
+- OWASP MCP Top 10 (2025, en fase beta): https://owasp.org/www-project-mcp-top-10/

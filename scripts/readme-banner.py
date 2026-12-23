@@ -153,7 +153,7 @@ def banner() -> str:
     out.append(f'<g class="rise r1">{text("MCP-", x - 3, 188, 92, TEXT, weight=700, track=-0.035)}'
                f'{text("Shield", x - 3 + adv, 188, 92, "url(#word)", weight=700, track=-0.035)}</g>')
     out.append(f'<g class="rise r2">{text("Auditor de configuraciones del Model Context Protocol", x, 232, 22, MUTED, weight=450)}</g>')
-    facts = ['12 reglas', '8 de integridad', 'cero egress', 'ES · EN']
+    facts = ['17 reglas', '8 de integridad', 'cero egress', 'ES · EN']
     fx, chips = x, []
     tt_m = font(MONO, 500)
     for i, fact in enumerate(facts):

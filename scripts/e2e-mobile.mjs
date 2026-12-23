@@ -4,7 +4,7 @@ import { chromium } from 'playwright'
 import AxeBuilder from '@axe-core/playwright'
 const U = process.env.U || 'http://localhost:4173/mcp-shield/'
 const shot = process.env.SHOTS !== '0'
-const b = await chromium.launch(); const errs = [], ext = [], axe = []
+const b = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}); const errs = [], ext = [], axe = []
 const check = async (p, tag) => {
   const r = await p.evaluate(() => {
     const vw = document.documentElement.clientWidth, out = { overflow: document.documentElement.scrollWidth - vw, narrow: [] }
@@ -21,7 +21,8 @@ const check = async (p, tag) => {
   if (r.overflow > 0) errs.push(`${tag}: horizontal overflow ${r.overflow}px`)
   r.narrow.slice(0, 3).forEach(n => errs.push(`${tag}: narrow text ${n}`))
 }
-for (const w of [320, 360, 390, 430]) for (const theme of ['dark', 'light']) for (const lang of ['es', 'en']) {
+// The four widths run at the same time, each in its own contexts
+const audit = async w => { for (const theme of ['dark', 'light']) for (const lang of ['es', 'en']) {
   const ctx = await b.newContext({ viewport: { width: w, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true })
   await ctx.addInitScript(([t, l]) => { if (!sessionStorage.getItem('i')) { localStorage.setItem('mcps-theme', t); localStorage.setItem('mcps-lang', l); sessionStorage.setItem('i', '1') } }, [theme, lang])
   const p = await ctx.newPage()
@@ -34,13 +35,13 @@ for (const w of [320, 360, 390, 430]) for (const theme of ['dark', 'light']) for
       const cs = getComputedStyle(n), rc = n.getBoundingClientRect(), out = []
       if (cs.position !== 'fixed' || Math.abs(rc.bottom - innerHeight) > 1 || rc.height === 0) out.push(`not fixed at bottom (${cs.position}, ${rc.bottom}/${innerHeight})`)
       const links = [...n.querySelectorAll('a')]
-      if (links.length !== 6) out.push('expected 6 tabs')
+      if (links.length !== 5) out.push('expected 5 tabs')
       for (const a of links) {
         const b = a.getBoundingClientRect(), l = a.querySelector('[data-label]'), lb = l.getBoundingClientRect()
         if (b.width < 44 || b.height < 44) out.push(`small target ${a.textContent} ${Math.round(b.width)}x${Math.round(b.height)}`)
         if (l.scrollWidth > l.clientWidth + 0.5 || lb.left < b.left - 0.5 || lb.right > b.right + 0.5) out.push(`label clipped ${l.textContent}`)
       }
-      const cur = n.querySelectorAll('[aria-current=page]'); if (cur.length !== 1 || cur[0].getAttribute('href') !== '#' + v) out.push('aria-current wrong')
+      const cur = n.querySelectorAll('[aria-current=page]'); if (cur.length !== 1 || cur[0].getAttribute('href') !== '#' + (['simulador', 'gobernanza', 'ayuda'].includes(v) ? 'mas' : v)) out.push('aria-current wrong')
       return { err: out.join('; ') }
     }, v)
     if (r.err) errs.push(tag(`bottom bar (${v}): ${r.err}`))
@@ -85,9 +86,9 @@ for (const w of [320, 360, 390, 430]) for (const theme of ['dark', 'light']) for
   await p.keyboard.press('Escape')
   await p.click('[data-testid=search-pill]'); await p.waitForSelector('dialog[open]'); await p.waitForTimeout(350); await check(p, tag('palette')); await a11y('palette'); await p.keyboard.press('Escape')
   await p.selectOption('[data-testid=demo-select]', { index: 1 }); await p.waitForSelector('[data-testid=findings] article'); await p.waitForTimeout(300); await check(p, tag('auditor')); await a11y('auditor')
-  await p.locator('[data-testid=bottom-bar] a[href="#gobernanza"]').focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(300)
-  if (!(await p.evaluate(() => location.hash === '#gobernanza'))) errs.push(tag('bottom bar keyboard nav failed'))
-  for (const v of ['integridad', 'simulador', 'gobernanza', 'ayuda']) {
+  await p.locator('[data-testid=bottom-bar] a[href="#mas"]').focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(300)
+  if (!(await p.evaluate(() => location.hash === '#mas'))) errs.push(tag('bottom bar keyboard nav failed'))
+  for (const v of ['plan', 'mas', 'integridad', 'harness', 'simulador', 'gobernanza', 'ayuda']) {
     await p.goto(U + '#' + v); await p.reload(); await p.waitForTimeout(400)
     if (v === 'integridad') {
       await p.click('[data-testid=int-demo]'); await p.waitForSelector('[data-testid=int-review] input[type=checkbox]')
@@ -108,10 +109,13 @@ for (const w of [320, 360, 390, 430]) for (const theme of ['dark', 'light']) for
     }
     await check(p, tag(v)); await a11y(v)
   }
+  // v1.8.0: the plan with real tasks also fits
+  await p.goto(U + '#plan'); await p.reload(); await p.click('[data-testid=plan-demo]'); await p.waitForSelector('[data-testid=calendar]'); await p.waitForTimeout(300); await check(p, tag('plan-tasks')); await a11y('plan-tasks')
   await p.goto(U + '#ayuda'); await p.reload(); await p.waitForTimeout(200)
   await p.click('[data-testid=mobile-menu]'); await p.locator('[role=menu] [role=menuitem]').last().click(); await p.waitForSelector('dialog[open]'); await p.waitForTimeout(350); await check(p, tag('zero-modal')); await a11y('zero-modal')
   await ctx.close()
-}
+} }
+await Promise.all((process.env.WIDTHS || '320,360,390,430').split(',').map(w => audit(Number(w))))
 console.log('external', ext, 'errors', errs.length, errs.slice(0, 60), 'axe', axe)
 if (ext.length || errs.length || axe.length) process.exitCode = 1
 await b.close()

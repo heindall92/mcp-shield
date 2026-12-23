@@ -2,11 +2,15 @@ import type { ScanResult, Severity } from '../types/mcp.types'
 import type { Lang } from '../i18n/lang'
 import { pick } from '../i18n/lang'
 import { ALL_RULES } from './scanner'
-import { controlMap } from './governance'
+import { controlMap, mcpRisk } from './governance'
 import { redactString } from './redact'
+import { getOwn } from './ownKeys'
 import { VERSION } from '../meta'
 
 export const SARIF_SCHEMA = 'https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json'
+
+/** The canonical field and how other clients spell it. */
+const ALIASES: Record<string, string[]> = { env: ['environment', 'env_vars'], url: ['httpUrl', 'serverUrl'], headers: ['http_headers', 'env_http_headers'], args: ['command'] }
 
 /** Best-effort 1-based line of a finding's JSON path inside the original text (e.g. mcpServers.github.env.TOKEN). */
 export function lineFor(text: string | undefined, location: string): number {
@@ -14,9 +18,11 @@ export function lineFor(text: string | undefined, location: string): number {
   const parts = location.replace(/\[(\d+)\]/g, '').split('.').slice(1) // drop "mcpServers"
   let pos = 0
   for (const part of parts) {
-    const i = text.indexOf(`"${part}"`, pos)
-    if (i < 0) break
-    pos = i
+    // Quoted (JSON), as a TOML table or bare key, or without the "(project)" the parser adds to repeated names
+    const names = [part, part.replace(/ \([^)]*\)$/, ''), ...(getOwn(ALIASES, part) ?? [])]
+    const at = names.flatMap(n => { const i = text.indexOf(`"${n}"`, pos), m = new RegExp(`(^|[\\[.\\s])${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=[\\].\\s=])`, 'm').exec(text.startsWith('{') ? '' : text.slice(pos)); return [i, m ? pos + m.index + m[1].length : -1] }).filter(i => i >= 0)
+    if (!at.length) break
+    pos = at[0]
   }
   return text.slice(0, pos).split('\n').length
 }
@@ -73,10 +79,11 @@ export function toSarif(res: ScanResult, fileName = 'mcp.json', lang: Lang = 'es
   }
 }
 
-export function toMarkdown(res: ScanResult, lang: Lang = 'es'): string {
+export function toMarkdown(res: ScanResult, lang: Lang = 'es', author = ''): string {
   const L = (es: string, en: string) => pick(lang, es, en)
   const cm = controlMap(lang)
   const lines = [L('# Informe MCP-Shield', '# MCP-Shield report'), '',
+    ...(author ? [`- **${L('Auditado por', 'Audited by')}:** ${mdEscape(author)}`] : []),
     `- **Risk Score:** ${res.riskScore}/100 (${L('nota', 'grade')} ${res.grade})`,
     `- **${L('Servidores analizados', 'Servers scanned')}:** ${res.serversScanned}`,
     `- **${L('Hallazgos', 'Findings')}:** ${res.findings.length} (crit ${res.counts.critical} · high ${res.counts.high} · med ${res.counts.medium} · low ${res.counts.low})`,
@@ -90,7 +97,7 @@ export function toMarkdown(res: ScanResult, lang: Lang = 'es'): string {
   res.findings.forEach(f => lines.push(`## ${f.ruleId} · ${mdEscape(redactString(f.title))}`, '', mdEscape(redactString(f.detail)), '',
     `- ${L('Ubicación', 'Location')}: ${mdCode(f.location)}`, `- ${L('Evidencia', 'Evidence')}: ${mdCode(redactString(f.evidence))}`,
     `- **${L('Remediación', 'Remediation')}:** ${mdEscape(redactString(f.remediation))}`,
-    `- ${L('Gobernanza', 'Governance')}: ${cm[f.category].owasp} · NSA: ${cm[f.category].nsa} · ISO/IEC 42001 ${cm[f.category].iso}`, ''))
+    `- ${L('Gobernanza', 'Governance')}: ${cm[f.category].owasp} · ${mcpRisk(f.ruleId, lang, f.category)} · NSA: ${cm[f.category].nsa} · ISO/IEC 42001 ${cm[f.category].iso}`, ''))
   return lines.join('\n')
 }
 

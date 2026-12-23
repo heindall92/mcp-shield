@@ -3,12 +3,14 @@ import { Upload, X, Wrench } from 'lucide-react'
 import type { McpToolDefinition } from '../../types/mcp.types'
 import { parseToolsList } from '../../engine/toolsImport'
 import { usePrefs } from '../../i18n/prefs'
+import { appStrings } from '../../i18n/app'
+import { Tip } from '../ui/Tip'
 
 /** Paste or open a tools/list response and merge it into one server. In memory only. */
 export function ToolsImport({ servers, imported, onImport, onRemove }: {
   servers: string[]; imported: Record<string, McpToolDefinition[]>; onImport: (server: string, tools: McpToolDefinition[]) => void; onRemove: (server: string) => void
 }) {
-  const { t } = usePrefs()
+  const { t, lang } = usePrefs()
   const [server, setServer] = useState('')
   const [text, setText] = useState('')
   const [err, setErr] = useState('')
@@ -24,7 +26,7 @@ export function ToolsImport({ servers, imported, onImport, onRemove }: {
   if (!servers.length) return null
   return (
     <section data-testid="tools-import" aria-labelledby="ti-title" className="card no-print p-4 text-[0.8125rem]">
-      <h2 id="ti-title" className="flex items-center gap-2 text-[0.9375rem] font-semibold text-white"><Wrench size={15} strokeWidth={1.8} aria-hidden />{t.tiTitle}</h2>
+      <h2 id="ti-title" className="flex items-center gap-2 text-[0.9375rem] font-semibold text-white"><Wrench size={15} strokeWidth={1.8} aria-hidden />{t.tiTitle}<Tip about={t.tiTitle} text={appStrings(lang).tips.tools} /></h2>
       <p className="mt-1 text-slate-400">{t.tiBody}</p>
       <div className="mt-3 flex flex-wrap items-end gap-2">
         <label className="flex flex-col gap-1 text-[0.75rem] text-slate-300">{t.tiServer}

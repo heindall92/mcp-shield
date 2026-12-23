@@ -1,30 +1,30 @@
 import type { Rule, Finding, Severity } from '../../types/mcp.types'
 import { pick } from '../../i18n/lang'
-import { mk, launcher, volumeSource } from './util'
+import { compareVersions } from '../knownVulns'
+import { mk, launcher, argPath, commandLine, volumeSource } from './util'
 
 const DANGEROUS: { re: RegExp; es: string; en: string; sev: Severity }[] = [
   { re: /^\/$/, es: 'raíz del sistema (/)', en: 'system root (/)', sev: 'critical' },
-  { re: /^[A-Za-z]:\\?$/, es: 'unidad completa (C:\\)', en: 'whole drive (C:\\)', sev: 'critical' },
+  { re: /^([A-Za-z]:[\\/]?|\/mnt\/[a-z]\/?)$/, es: 'unidad completa (C:\\)', en: 'whole drive (C:\\)', sev: 'critical' },
   { re: /(^|[\\/])\.ssh([\\/]|$)/, es: 'claves SSH (~/.ssh)', en: 'SSH keys (~/.ssh)', sev: 'critical' },
   { re: /(^|[\\/])\.(aws|gnupg|kube|docker)([\\/]|$)/, es: 'credenciales cloud/GPG/kube', en: 'cloud/GPG/kube credentials', sev: 'critical' },
-  { re: /^(~|\$HOME|\/home\/[^/]+|\/Users\/[^/]+|C:\\Users\\[^\\]+)[\\/]?$/i, es: 'home completo del usuario', en: "user's entire home", sev: 'high' },
+  { re: /^(~|\$HOME|\$?\{(env:)?(HOME|USERPROFILE|userHome)\}|%USERPROFILE%|%HOMEDRIVE%%HOMEPATH%|\$env:USERPROFILE|\/home(\/[^/]+)?|\/Users(\/[^/]+)?|[A-Za-z]:[\\/]Users([\\/][^\\/]+)?|\/mnt\/[a-z]\/Users(\/[^/]+)?)[\\/]?$/i, es: 'home completo del usuario', en: "user's entire home", sev: 'high' },
   { re: /^\/(etc|root|boot|proc|sys|var\/run|run)([\\/]|$)/, es: 'directorio de sistema', en: 'system directory', sev: 'high' },
 ]
 
-/** True when an explicit mcp-server-git version (==, @ or docker tag) is >= 2025.12.18 (numeric compare). */
-export function gitPatched(s: string): boolean {
-  const m = /mcp-server-git(?:==|@|:)v?(\d+)\.(\d+)\.(\d+)/.exec(s)
-  if (!m) return false
-  const [y, mo, d] = m.slice(1).map(Number)
-  return y * 10000 + mo * 100 + d >= 20251218
-}
+/** First mcp-server-git release without CVE-2025-68143/68144/68145 (2025.12.18) CVE-2026-27735 (2026.1.14) nor CVE-2026-134465 (2026.10.28). */
+export const GIT_PATCHED = '2026.10.28'
+const gitVersion = (s: string) => /mcp-server-git(?:==|@|:)v?(\d+\.\d+\.\d+)/.exec(s)?.[1]
+/** True when an explicit mcp-server-git version (==, @ or docker tag) is at least GIT_PATCHED. */
+export const gitPatched = (s: string) => { const v = gitVersion(s); return !!v && compareVersions(v, GIT_PATCHED) >= 0 }
 
 export const excessiveMounts: Rule = {
-  id: 'MCPS-FS-001', category: 'filesystem', emits: [{ id: 'MCPS-FS-002', name: { es: 'mcp-server-git < 2025.12.18 (CVE-2025-68144)', en: 'mcp-server-git < 2025.12.18 (CVE-2025-68144)' } }], name: { es: 'Exposición excesiva del sistema de ficheros', en: 'Excessive filesystem exposure' },
+  id: 'MCPS-FS-001', category: 'filesystem', emits: [{ id: 'MCPS-FS-002', name: { es: 'mcp-server-git sin parchear', en: 'Unpatched mcp-server-git' } }], name: { es: 'Exposición excesiva del sistema de ficheros', en: 'Excessive filesystem exposure' },
   check: ({ serverName, server, lang }) => {
     const L = (es: string, en: string) => pick(lang, es, en)
     const out: Finding[] = []
-    const { args, offset } = launcher(server)
+    const l = launcher(server)
+    const { args } = l
     args.forEach((raw, i) => {
       const prev = args[i - 1] ?? ''
       let paths: string[]
@@ -37,21 +37,25 @@ export const excessiveMounts: Rule = {
         title: L(`Acceso a ${hit.es}`, `Access to ${hit.en}`),
         detail: L('Un servidor MCP con este alcance permite que una inyección de prompt o una vulnerabilidad de argument injection (clase CVE-2025-68144, CWE-88) lea o sobrescriba ficheros sensibles fuera del proyecto.',
           'An MCP server with this scope lets a prompt injection or an argument-injection bug (CVE-2025-68144 class, CWE-88) read or overwrite sensitive files outside the project.'),
-        evidence: raw, location: `mcpServers.${serverName}.args[${i + offset}]`,
+        evidence: raw, location: argPath(serverName, l, i),
         remediation: L('Limita el servidor al directorio del proyecto (./workspace) y ejecútalo en contenedor con montaje read-only.', 'Restrict the server to the project directory (./workspace) and run it in a container with a read-only mount.'),
         cwe: 'CWE-22',
       }))
     })
-    const gitArg = args.find(a => /(^|\/)mcp-server-git([=@:]|$)/.test(a))
+    const gitArg = args.find(a => /(^|\/)mcp-server-git([=@:]|$)/.test(a) || a === 'mcp_server_git')
     if (gitArg) {
-      const pinnedSafe = gitPatched(args.join(' '))
-      if (!pinnedSafe) out.push(mk({
-        ruleId: 'MCPS-FS-002', category: 'filesystem', severity: 'high', server: serverName,
-        title: L('mcp-server-git sin versión parcheada ≥ 2025.12.18 (CVE-2025-68144)', 'mcp-server-git without patched version ≥ 2025.12.18 (CVE-2025-68144)'),
-        detail: L('Versiones anteriores pasaban argumentos de git_diff/git_checkout sin sanear: valores tipo "--output=<ruta>" permitían sobrescribir ficheros locales (CWE-88).',
-          'Earlier versions passed git_diff/git_checkout arguments unsanitised: values like "--output=<path>" allowed overwriting local files (CWE-88).'),
-        evidence: [server.command, ...args].join(' '), location: `mcpServers.${serverName}`,
-        remediation: L('Fija mcp-server-git==2025.12.18 o superior y restringe --repository al proyecto.', 'Pin mcp-server-git==2025.12.18 or later and restrict --repository to the project.'), cwe: 'CWE-88',
+      const joined = args.join(' '), v = gitVersion(joined)
+      // From 2026.1.14 on only the --repository bypass remains (CVE-2026-134465, CVSS 5.8)
+      const late = !!v && compareVersions(v, '2026.1.14') >= 0
+      if (!gitPatched(joined)) out.push(mk({
+        ruleId: 'MCPS-FS-002', category: 'filesystem', severity: late ? 'medium' : 'high', server: serverName,
+        title: L(`mcp-server-git sin versión parcheada ≥ ${GIT_PATCHED} (${late ? 'CVE-2026-134465' : 'CVE-2025-68144, CVE-2026-27735'})`, `mcp-server-git without patched version ≥ ${GIT_PATCHED} (${late ? 'CVE-2026-134465' : 'CVE-2025-68144, CVE-2026-27735'})`),
+        detail: late
+          ? L('Hasta la 2026.10.28, un fichero .git preparado dentro de la carpeta permitida deja leer otro repositorio y crear ramas en él: --repository no lo impide (CVE-2026-134465).', 'Before 2026.10.28 a crafted .git file inside the allowed folder lets a caller read another repository and create branches in it: --repository does not stop it (CVE-2026-134465).')
+          : L('Versiones anteriores pasaban argumentos de git_diff/git_checkout sin sanear: valores tipo "--output=<ruta>" permitían sobrescribir ficheros locales (CWE-88). La 2025.12.18 lo corrige, pero git_add sigue aceptando rutas fuera del repositorio hasta la 2026.1.14 (CVE-2026-27735) y --repository se puede eludir hasta la 2026.10.28 (CVE-2026-134465).',
+            'Earlier versions passed git_diff/git_checkout arguments unsanitised: values like "--output=<path>" allowed overwriting local files (CWE-88). 2025.12.18 fixes it, but git_add still accepts paths outside the repository until 2026.1.14 (CVE-2026-27735) and --repository can be bypassed until 2026.10.28 (CVE-2026-134465).'),
+        evidence: commandLine(server), location: `mcpServers.${serverName}`,
+        remediation: L('Fija mcp-server-git==2026.10.28 o superior y restringe --repository al proyecto.', 'Pin mcp-server-git==2026.10.28 or later and restrict --repository to the project.'), cwe: late ? 'CWE-22' : 'CWE-88',
       }))
     }
     return out

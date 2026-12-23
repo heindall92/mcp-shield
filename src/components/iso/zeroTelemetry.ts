@@ -11,7 +11,7 @@ import * as k from './iso-kit'
 export const WIDTH = 640
 export const HEIGHT = 400
 /** One cartridge per configuration rule (a test keeps it equal to ALL_RULES.length). */
-export const RULES = 12
+export const RULES = 17
 
 const PLATE: k.Plan = { x: -126, y: -80, w: 252, d: 160, r: 8 }
 const PLATE_H = 10, FOOT_H = 5
